@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jurnal Alimentar</title>
+<style>
+  :root{
+    --olive:#6b7045;
+    --cream:#f2efe9;
+    --rust:#c4581a;
+    --brown:#2c2820;
+    --olive-soft: #6b704522;
+    --rust-soft: #c4581a1a;
+    --line: #2c282022;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--brown);
+    font-family: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom: 80px;
+  }
+
+  h1,h2,h3{
+    font-family: 'Times New Roman', Georgia, serif;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+
+  .label{
+    font-family:'Courier Prime', 'Courier New', monospace;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:11px;
+    color:var(--olive);
+  }
+
+  header{
+    padding: 28px 20px 18px;
+    max-width:640px;
+    margin:0 auto;
+  }
+
+  header h1{
+    font-size:30px;
+    color:var(--brown);
+  }
+
+  header .sub{
+    margin-top:4px;
+    font-size:13px;
+    color:#5a5548;
+  }
+
+  .datebar{
+    max-width:640px;
+    margin: 0 auto 18px;
+    padding: 0 20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .datebar button{
+    background:var(--brown);
+    color:var(--cream);
+    border:none;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    font-size:16px;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .datebar button:active{ transform:scale(0.92); }
+
+  .datebar input[type="date"]{
+    flex:1;
+    padding:9px 12px;
+    border:1.5px solid var(--brown);
+    border-radius:10px;
+    background:#fff;
+    font-family:'Courier Prime', monospace;
+    font-size:14px;
+    color:var(--brown);
+  }
+
+  .today-btn{
+    background:none !important;
+    border:1.5px solid var(--olive) !important;
+    color:var(--olive) !important;
+    width:auto !important;
+    border-radius:20px !important;
+    padding:0 14px;
+    font-size:12px !important;
+    font-family:'Courier Prime', monospace;
+    height:38px;
+  }
+
+  /* PLATE SIGNATURE */
+  .plate-wrap{
+    max-width:640px;
+    margin: 0 auto 26px;
+    padding: 0 20px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+
+  .plate-svg{ flex-shrink:0; }
+
+  .plate-legend{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+    font-size:12.5px;
+  }
+  .plate-legend div{ display:flex; align-items:center; gap:6px; }
+  .swatch{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+
+  .meal-card{
+    background:#fff;
+    border:1.5px solid var(--brown);
+    border-radius:16px;
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+
+  .meal-head{
+    padding:16px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    background: var(--olive-soft);
+  }
+
+  .meal-head h2{
+    font-size:19px;
+  }
+
+  .meal-count{
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    color:var(--olive);
+  }
+
+  .chevron{
+    transition: transform .2s ease;
+    color: var(--brown);
+    font-size:14px;
+  }
+  .meal-card.collapsed .chevron{ transform: rotate(-90deg); }
+
+  .meal-body{
+    padding: 4px 18px 18px;
+  }
+  .meal-card.collapsed .meal-body{ display:none; }
+
+  .group{
+    margin-top:14px;
+  }
+  .group:first-child{ margin-top:10px; }
+
+  .group .label{ margin-bottom:8px; display:block; }
+
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .chip{
+    position:relative;
+  }
+  .chip input{
+    position:absolute;
+    opacity:0;
+    width:100%;
+    height:100%;
+    margin:0;
+    cursor:pointer;
+  }
+  .chip label{
+    display:inline-block;
+    padding:8px 13px;
+    border-radius:20px;
+    border:1.4px solid var(--brown);
+    font-size:13.5px;
+    background:#fff;
+    color:var(--brown);
+    transition: all .15s ease;
+    cursor:pointer;
+  }
+  .chip input:checked + label{
+    background:var(--rust);
+    border-color:var(--rust);
+    color:#fff;
+  }
+
+  .notes-card{
+    background:var(--brown);
+    color:var(--cream);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .notes-card .label{ color:var(--rust); margin-bottom:8px; display:block; }
+  .notes-card textarea{
+    width:100%;
+    min-height:80px;
+    background:#3a352a;
+    border:1px solid #55503f;
+    border-radius:10px;
+    color:var(--cream);
+    padding:10px 12px;
+    font-family:'Aileron','Helvetica Neue',sans-serif;
+    font-size:14px;
+    resize:vertical;
+  }
+  .notes-card p{ font-size:12px; color:#c9c4b3; margin: 8px 0 0; }
+
+  .save-toast{
+    position:fixed;
+    bottom:18px;
+    left:50%;
+    transform: translateX(-50%) translateY(20px);
+    background:var(--brown);
+    color:var(--cream);
+    padding:9px 18px;
+    border-radius:30px;
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    opacity:0;
+    transition: all .25s ease;
+    pointer-events:none;
+  }
+  .save-toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .history-toggle{
+    max-width:640px;
+    margin: 8px auto 0;
+    padding: 0 20px;
+  }
+  .history-toggle button{
+    width:100%;
+    background:none;
+    border:1.5px dashed var(--olive);
+    color:var(--olive);
+    padding:12px;
+    border-radius:12px;
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    cursor:pointer;
+  }
+
+  #historyPanel{
+    max-width:640px;
+    margin: 12px auto 0;
+    padding: 0 20px;
+    display:none;
+  }
+  #historyPanel.show{ display:block; }
+
+  .hist-item{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    background:#fff;
+    cursor:pointer;
+  }
+  .hist-item .hd{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Courier Prime', monospace;
+    font-size:12px;
+    color:var(--olive);
+  }
+  .hist-item .summary{
+    font-size:13px;
+    margin-top:4px;
+    color:var(--brown);
+  }
+  .hist-meals{
+    margin-top:6px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .hist-meal{
+    font-size:13px;
+    color:var(--brown);
+    line-height:1.4;
+  }
+  .hist-meal-label{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    color:var(--olive);
+    margin-right:4px;
+  }
+  .hist-item .note-flag{
+    font-size:11px;
+    color:var(--rust);
+    margin-top:4px;
+  }
+  .width-wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+  .idea{
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .idea:last-child{ border-bottom:none; }
+  .idea-title{
+    font-family:'Times New Roman', Georgia, serif;
+    font-size:15px;
+    color:var(--rust);
+    margin-bottom:3px;
+  }
+  .idea-desc{
+    font-size:13.5px;
+    color:#4a4638;
+    line-height:1.45;
+  }
+    text-align:center;
+    color:#8a8574;
+    font-size:13px;
+    padding:20px 0;
+  }
+
+  footer{
+    text-align:center;
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    color:#a39d89;
+    margin-top:30px;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Jurnal alimentar</h1>
+  <div class="sub">Proteină · Legume · Grăsime bună · Carbohidrat — bifează ce ai mâncat azi</div>
+</header>
+
+<div class="datebar">
+  <button id="prevDay" aria-label="Ziua anterioară">‹</button>
+  <input type="date" id="dateInput">
+  <button id="nextDay" aria-label="Ziua următoare">›</button>
+  <button class="today-btn" id="todayBtn">azi</button>
+</div>
+
+<div class="plate-wrap">
+  <svg class="plate-svg" width="86" height="86" viewBox="0 0 86 86">
+    <circle cx="43" cy="43" r="40" fill="#fff" stroke="#2c2820" stroke-width="1.5"/>
+    <path id="seg-protein" d="" fill="#c4581a"/>
+    <path id="seg-veg" d="" fill="#6b7045"/>
+    <path id="seg-fat" d="" fill="#cb6ce6"/>
+    <path id="seg-carb" d="" fill="#2c2820"/>
+    <circle cx="43" cy="43" r="16" fill="#f2efe9" stroke="#2c2820" stroke-width="1"/>
+  </svg>
+  <div class="plate-legend">
+    <div><span class="swatch" style="background:#c4581a"></span>Proteină</div>
+    <div><span class="swatch" style="background:#6b7045"></span>Legume</div>
+    <div><span class="swatch" style="background:#cb6ce6"></span>Grăsime bună</div>
+    <div><span class="swatch" style="background:#2c2820"></span>Carbohidrat</div>
+  </div>
+</div>
+
+<main id="mealsContainer"></main>
+
+<div class="width-wrap">
+<div class="meal-card" id="ideasCard">
+  <div class="meal-head" id="ideasHead">
+    <h2>Idei de combinații</h2>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="meal-count">reper, nu bifă</span>
+      <span class="chevron">▾</span>
+    </div>
+  </div>
+  <div class="meal-body">
+    <div class="idea">
+      <div class="idea-title">Salată clasică</div>
+      <div class="idea-desc">Ardei, castraveți, roșii, ceapă, ulei de măsline → merge lângă orice proteină (pui, ouă, pește).</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Ciuperci + usturoi + ceapă călite</div>
+      <div class="idea-desc">Garnitură excelentă pentru carne sau ouă, sau bază pentru o omletă.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Varză călită</div>
+      <div class="idea-desc">Cu puțin ulei și usturoi — variantă caldă, bună iarna. Vara, varză murată sau salată de varză crudă.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Tocăniță/ghiveci simplu</div>
+      <div class="idea-desc">Ardei, roșii, ceapă, ciuperci gătite împreună, cu pui sau linte alături.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Salată de morcovi cu mere și nuci</div>
+      <div class="idea-desc">Morcov ras, măr tăiat cubulețe, nuci zdrobite, un fir de ulei de măsline sau o lingură de iaurt grecesc — crocantă și dulce-acrișoară.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Somon la cuptor cu usturoi</div>
+      <div class="idea-desc">Somon uns cu ulei de măsline și usturoi zdrobit, alături de varză sau morcovi la cuptor.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Supă de linte</div>
+      <div class="idea-desc">Linte, morcovi, ceapă, usturoi fierte împreună — masă completă (proteină + carbohidrat + legume) într-un singur vas.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Salată mediteraneană de năut</div>
+      <div class="idea-desc">Năut, ardei, castraveți, roșii, măsline, ulei de măsline, puțină ceapă — rece, bună de luat la pachet.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Bowl cu quinoa</div>
+      <div class="idea-desc">Quinoa, năut sau pui, castraveți, roșii, măsline, brânză — totul într-un bol, se asamblează în 10 minute.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Tavă de pui cu morcovi și cartof dulce</div>
+      <div class="idea-desc">Totul la cuptor pe aceeași tavă, cu ulei de măsline și usturoi — minim spălat vase.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Sardine cu roșii și ceapă</div>
+      <div class="idea-desc">Sardine (din conservă e ok) cu roșii tăiate, ceapă roșie, un fir de ulei — rapid, fără gătit.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Chia pudding</div>
+      <div class="idea-desc">Semințe de chia lăsate peste noapte în iaurt grecesc sau skyr, cu fructe de pădure deasupra — mic dejun sau gustare, se pregătește din seara dinainte.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Ovăz peste noapte</div>
+      <div class="idea-desc">Ovăz + iaurt grecesc/skyr + chia, lăsate la frigider peste noapte, cu mere sau pere tăiate dimineața.</div>
+    </div>
+    <div class="idea">
+      <div class="idea-title">Tocăniță de curcan</div>
+      <div class="idea-desc">Curcan, morcovi, ceapă, usturoi — variantă mai ușoară decât tocănița de vită, bună pentru mesele de peste săptămână.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="width-wrap">
+<div class="notes-card">
+  <span class="label">Altfel azi?</span>
+  <textarea id="notesInput" placeholder="Ai mâncat ceva în afara listei azi? Notează aici — fără judecăți, doar ca reper pentru tine."></textarea>
+  <p>Se salvează automat, per zi.</p>
+</div>
+</div>
+
+<div class="history-toggle">
+  <button id="historyBtn">▾ Vezi istoricul zilelor salvate</button>
+</div>
+
+<div id="historyPanel"></div>
+
+<footer>jurnal alimentar · salvat local, în acest browser</footer>
+
+<div class="save-toast" id="saveToast">Salvat ✓</div>
+
+<script>
+const DATA = {
+  "Mic dejun": {
+    key: "breakfast",
+    groups: {
+      "Proteină": ["Ouă", "Iaurt grecesc", "Cottage cheese", "Shake proteic", "Kefir", "Skyr"],
+      "Legume / Fructe": ["Roșii", "Castraveți", "Morcovi", "Mere", "Pere", "Kiwi", "Fructe de pădure"],
+      "Grăsime bună (opțional)": ["Nuci", "Semințe", "Măsline", "Semințe de chia"]
+    }
+  },
+  "Prânz": {
+    key: "lunch",
+    groups: {
+      "Proteină": ["Ouă", "Pui", "Curcan", "Vită slabă", "Somon", "Ton", "Cod", "Păstrăv", "Sardine", "Macrou", "Cottage cheese", "Brânză", "Iaurt grecesc"],
+      "Legume": ["Ardei", "Castraveți", "Roșii", "Ceapă", "Usturoi", "Ciuperci", "Varză", "Morcovi"],
+      "Grăsime bună": ["Ulei de măsline", "Nuci", "Semințe", "Măsline", "Semințe de chia"],
+      "Carbohidrat (opțional)": ["Quinoa", "Orez brun", "Cartof dulce", "Linte", "Năut", "Fasole", "Ovăz"]
+    }
+  },
+  "Cină": {
+    key: "dinner",
+    groups: {
+      "Proteină": ["Ouă", "Pui", "Curcan", "Vită slabă", "Somon", "Ton", "Cod", "Păstrăv", "Sardine", "Macrou", "Cottage cheese", "Brânză", "Iaurt grecesc"],
+      "Legume": ["Ardei", "Castraveți", "Roșii", "Ceapă", "Usturoi", "Ciuperci", "Varză", "Morcovi"],
+      "Grăsime bună": ["Ulei de măsline", "Nuci", "Semințe", "Măsline", "Semințe de chia"],
+      "Carbohidrat (opțional)": ["Quinoa", "Orez brun", "Cartof dulce", "Linte", "Năut", "Fasole", "Ovăz"]
+    }
+  },
+  "Gustări": {
+    key: "snacks",
+    groups: {
+      "Alege liber": ["Nuci", "Semințe", "Măsline", "Iaurt grecesc", "Cottage cheese", "Kefir", "Skyr", "Ou fiert", "Castraveți/ardei", "Shake proteic", "Mere", "Pere", "Kiwi", "Fructe de pădure"]
+    }
+  }
+};
+
+const STORAGE_KEY = "nutritionLog";
+
+function loadLog(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  }catch(e){ return {}; }
+}
+function saveLog(log){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+}
+
+let log = loadLog();
+let currentDate = todayStr();
+
+function todayStr(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+
+function emptyDay(){
+  return { breakfast: [], lunch: [], dinner: [], snacks: [], notes: "" };
+}
+
+function getDay(dateStr){
+  return log[dateStr] || emptyDay();
+}
+
+function setChecked(dateStr, mealKey, item, checked){
+  if(!log[dateStr]) log[dateStr] = emptyDay();
+  const arr = log[dateStr][mealKey];
+  const idx = arr.indexOf(item);
+  if(checked && idx === -1) arr.push(item);
+  if(!checked && idx > -1) arr.splice(idx,1);
+  saveLog(log);
+  showToast();
+  renderPlate();
+}
+
+function setNotes(dateStr, text){
+  if(!log[dateStr]) log[dateStr] = emptyDay();
+  log[dateStr].notes = text;
+  saveLog(log);
+  showToast();
+}
+
+let toastTimer;
+function showToast(){
+  const t = document.getElementById('saveToast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 1200);
+}
+
+function renderMeals(){
+  const container = document.getElementById('mealsContainer');
+  container.innerHTML = "";
+  const day = getDay(currentDate);
+
+  Object.entries(DATA).forEach(([mealName, mealDef])=>{
+    const checkedArr = day[mealDef.key] || [];
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.dataset.meal = mealDef.key;
+
+    const head = document.createElement('div');
+    head.className = 'meal-head';
+    head.innerHTML = `<h2>${mealName}</h2><div style="display:flex;align-items:center;gap:10px;">
+        <span class="meal-count">${checkedArr.length} bifate</span>
+        <span class="chevron">▾</span>
+      </div>`;
+    head.addEventListener('click', ()=>{
+      card.classList.toggle('collapsed');
+    });
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'meal-body';
+
+    Object.entries(mealDef.groups).forEach(([groupName, items])=>{
+      const group = document.createElement('div');
+      group.className = 'group';
+      group.innerHTML = `<span class="label">${groupName}</span>`;
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      items.forEach(item=>{
+        const id = `${mealDef.key}-${groupName}-${item}`.replace(/[^a-zA-Z0-9]/g,'');
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const isChecked = checkedArr.includes(item);
+        chip.innerHTML = `<input type="checkbox" id="${id}" ${isChecked ? 'checked' : ''}>
+          <label for="${id}">${item}</label>`;
+        chip.querySelector('input').addEventListener('change', (e)=>{
+          setChecked(currentDate, mealDef.key, item, e.target.checked);
+          const countSpan = head.querySelector('.meal-count');
+          const newArr = getDay(currentDate)[mealDef.key];
+          countSpan.textContent = `${newArr.length} bifate`;
+        });
+        chips.appendChild(chip);
+      });
+      group.appendChild(chips);
+      body.appendChild(group);
+    });
+
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+// which category (protein/veg/fat/carb) each item belongs to, across meals — for the plate visual
+const CATEGORY_MAP = {
+  protein: new Set(["Ouă","Pui","Curcan","Vită slabă","Somon","Ton","Cod","Păstrăv","Sardine","Macrou","Cottage cheese","Brânză","Iaurt grecesc","Shake proteic","Ou fiert","Kefir","Skyr"]),
+  veg: new Set(["Ardei","Castraveți","Roșii","Ceapă","Usturoi","Ciuperci","Varză","Morcovi","Castraveți/ardei","Mere","Pere","Kiwi","Fructe de pădure"]),
+  fat: new Set(["Ulei de măsline","Nuci","Semințe","Măsline","Semințe de chia"]),
+  carb: new Set(["Quinoa","Orez brun","Cartof dulce","Linte","Năut","Fasole","Ovăz"])
+};
+
+function dayHasCategory(day, cat){
+  const all = [...day.breakfast, ...day.lunch, ...day.dinner, ...day.snacks];
+  return all.some(item => CATEGORY_MAP[cat].has(item));
+}
+
+function describeArc(cx, cy, r, startAngle, endAngle){
+  const polarToCartesian = (cx, cy, r, angleDeg)=>{
+    const a = (angleDeg-90) * Math.PI/180;
+    return { x: cx + r*Math.cos(a), y: cy + r*Math.sin(a) };
+  };
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+  return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+}
+
+function renderPlate(){
+  const day = getDay(currentDate);
+  const active = ['protein','veg','fat','carb'].filter(c => dayHasCategory(day, c));
+  const segIds = { protein:'seg-protein', veg:'seg-veg', fat:'seg-fat', carb:'seg-carb' };
+  ['protein','veg','fat','carb'].forEach(c=>{
+    document.getElementById(segIds[c]).setAttribute('d','');
+  });
+  if(active.length === 0) return;
+  const slice = 360/active.length;
+  active.forEach((c, i)=>{
+    const start = i*slice;
+    const end = start+slice;
+    document.getElementById(segIds[c]).setAttribute('d', describeArc(43,43,40,start,end));
+  });
+}
+
+function renderNotes(){
+  document.getElementById('notesInput').value = getDay(currentDate).notes || "";
+}
+
+function renderAll(){
+  document.getElementById('dateInput').value = currentDate;
+  renderMeals();
+  renderPlate();
+  renderNotes();
+  renderHistory();
+}
+
+function shiftDate(days){
+  const d = new Date(currentDate + "T00:00:00");
+  d.setDate(d.getDate()+days);
+  currentDate = d.toISOString().slice(0,10);
+  renderAll();
+}
+
+document.getElementById('prevDay').addEventListener('click', ()=> shiftDate(-1));
+document.getElementById('nextDay').addEventListener('click', ()=> shiftDate(1));
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  currentDate = todayStr();
+  renderAll();
+});
+document.getElementById('dateInput').addEventListener('change', (e)=>{
+  currentDate = e.target.value;
+  renderAll();
+});
+document.getElementById('notesInput').addEventListener('input', (e)=>{
+  setNotes(currentDate, e.target.value);
+});
+
+document.getElementById('historyBtn').addEventListener('click', ()=>{
+  const panel = document.getElementById('historyPanel');
+  panel.classList.toggle('show');
+  document.getElementById('historyBtn').textContent = panel.classList.contains('show')
+    ? '▴ Ascunde istoricul'
+    : '▾ Vezi istoricul zilelor salvate';
+});
+
+const MEAL_LABELS = { breakfast: "Mic dejun", lunch: "Prânz", dinner: "Cină", snacks: "Gustări" };
+
+function renderHistory(){
+  const panel = document.getElementById('historyPanel');
+  const dates = Object.keys(log).sort().reverse();
+  if(dates.length === 0){
+    panel.innerHTML = `<div class="hist-empty">Nimic salvat încă.</div>`;
+    return;
+  }
+  panel.innerHTML = "";
+  dates.forEach(dateStr=>{
+    const day = log[dateStr];
+    const total = day.breakfast.length + day.lunch.length + day.dinner.length + day.snacks.length;
+
+    const item = document.createElement('div');
+    item.className = 'hist-item';
+    const dObj = new Date(dateStr + "T00:00:00");
+    const dispDate = dObj.toLocaleDateString('ro-RO', { weekday:'short', day:'numeric', month:'short' });
+
+    const mealLines = Object.keys(MEAL_LABELS).map(mealKey=>{
+      const items = day[mealKey];
+      if(!items || items.length === 0) return "";
+      return `<div class="hist-meal"><span class="hist-meal-label">${MEAL_LABELS[mealKey]}:</span> ${items.join(', ')}</div>`;
+    }).join("");
+
+    item.innerHTML = `
+      <div class="hd"><span>${dispDate}</span><span>${dateStr}</span></div>
+      ${total > 0 ? `<div class="hist-meals">${mealLines}</div>` : `<div class="summary">Nimic bifat în ziua asta</div>`}
+      ${day.notes ? `<div class="note-flag">✎ ${day.notes}</div>` : ''}
+    `;
+    item.addEventListener('click', ()=>{
+      currentDate = dateStr;
+      renderAll();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+    panel.appendChild(item);
+  });
+}
+
+document.getElementById('ideasHead').addEventListener('click', ()=>{
+  document.getElementById('ideasCard').classList.toggle('collapsed');
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
